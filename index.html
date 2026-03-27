@@ -2,189 +2,192 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hanzi Fun Beginner: 蔬菜大挑戰</title>
+    <title>蔬菜挑戰：生死關頭版</title>
     <style>
-        :root { --primary: #4CAF50; --secondary: #8BC34A; --bg: #F1F8E9; --text: #2E7D32; --error: #E74C3C; --success: #27AE60; }
-        body { font-family: 'PingFang TC', 'Microsoft JhengHei', sans-serif; background-color: var(--bg); margin: 0; display: flex; align-items: center; justify-content: center; height: 100vh; overflow: hidden; }
-        #game-box { background: white; width: 95%; max-width: 650px; padding: 25px; border-radius: 30px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); text-align: center; position: relative; }
-        .stats { display: flex; justify-content: space-between; margin-bottom: 10px; font-weight: bold; color: var(--text); font-size: 1.1rem; }
-        .score-box { background: #DCEDC8; padding: 5px 15px; border-radius: 20px; }
-        .progress-bar { width: 100%; height: 8px; background: #eee; border-radius: 5px; margin-bottom: 20px; }
-        #inner-bar { height: 100%; width: 0%; background: var(--primary); transition: 0.3s; border-radius: 5px; }
-        .phase { display: none; flex-direction: column; align-items: center; min-height: 420px; justify-content: center; }
-        .active { display: flex; }
-        .word-img { width: 180px; height: 180px; object-fit: cover; border-radius: 20px; border: 4px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-bottom: 15px; }
-        .big-char { font-size: 70px; margin: 10px 0; font-weight: bold; color: #1B5E20; }
-        input, textarea { font-size: 22px; padding: 12px; width: 85%; border: 3px solid #C8E6C9; border-radius: 12px; outline: none; text-align: center; }
-        .opt-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-top: 15px; }
-        .opt-btn { padding: 15px; border: 2px solid var(--secondary); border-radius: 12px; background: white; cursor: pointer; font-size: 18px; }
-        #feedback { margin-top: 15px; padding: 12px; border-radius: 12px; width: 85%; display: none; text-align: left; line-height: 1.5; }
-        .fb-success { background: #EAFAF1; color: #27AE60; border-left: 5px solid #27AE60; }
-        .fb-error { background: #FDEDEC; color: #E74C3C; border-left: 5px solid #E74C3C; }
-        .btn-main { background: var(--primary); color: white; border: none; padding: 15px 40px; font-size: 18px; border-radius: 50px; cursor: pointer; margin-top: 20px; }
+        :root { --green: #27AE60; --red: #E74C3C; --orange: #F39C12; --bg: #F4F7F6; --dark: #2C3E50; }
+        body { font-family: 'Arial', 'Microsoft JhengHei', sans-serif; background: var(--bg); display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; overflow: hidden; }
+        
+        #game-container { background: white; width: 600px; padding: 30px; border-radius: 25px; box-shadow: 0 15px 35px rgba(0,0,0,0.2); text-align: center; position: relative; min-height: 500px; }
+        
+        /* 頂部資訊 */
+        .header { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 10px; color: #555; font-size: 18px; }
+        .score-box { color: var(--green); font-size: 22px; border: 2px solid var(--green); padding: 2px 15px; border-radius: 20px; }
+
+        .bar-bg { width: 100%; height: 10px; background: #ddd; border-radius: 10px; margin-bottom: 20px; }
+        #bar-fill { height: 100%; width: 0%; background: var(--green); border-radius: 10px; transition: 0.5s; }
+
+        .word-img { width: 180px; height: 180px; border-radius: 15px; object-fit: cover; margin-bottom: 10px; border: 4px solid #fff; box-shadow: 0 4px 10px rgba(0,0,0,0.1); }
+        .display-word { font-size: 55px; font-weight: bold; color: var(--dark); margin: 10px 0; }
+
+        input, textarea { width: 85%; padding: 12px; font-size: 20px; border: 2px solid #ccc; border-radius: 10px; margin-top: 10px; outline: none; text-align: center; }
+        
+        .btn-check { background: var(--green); color: white; border: none; padding: 12px 40px; font-size: 18px; border-radius: 50px; cursor: pointer; margin-top: 20px; font-weight: bold; }
+
+        /* 通知彈窗 */
+        #alert-overlay {
+            position: absolute; inset: 0; background: rgba(0,0,0,0.9); 
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+            border-radius: 25px; z-index: 100; color: white; padding: 30px;
+        }
+        #alert-msg { font-size: 22px; margin-bottom: 30px; color: #FFD700; }
+        .modal-btns { display: flex; gap: 15px; }
+        .btn-retry { background: var(--orange); color: white; border: none; padding: 12px 20px; border-radius: 10px; cursor: pointer; font-size: 18px; }
+        .btn-skip { background: var(--red); color: white; border: none; padding: 12px 20px; border-radius: 10px; cursor: pointer; font-size: 18px; }
+
+        /* 輸掉遊戲的畫面 */
+        #lose-screen {
+            position: absolute; inset: 0; background: var(--red);
+            display: none; flex-direction: column; align-items: center; justify-content: center;
+            border-radius: 25px; z-index: 2000; color: white;
+        }
+        .lose-title { font-size: 80px; font-weight: bold; margin: 0; }
+        .lose-sub { font-size: 30px; margin-bottom: 30px; }
+
+        #success-area { display: none; margin-top: 20px; background: #E8F6EF; color: var(--green); padding: 15px; border-radius: 10px; font-weight: bold; text-align: left; }
     </style>
 </head>
 <body>
 
-    <div id="game-box">
-        <div class="stats">
-            <div>進度: <span id="progress-text">1</span> / 30</div>
-            <div style="color:#E67E22">連擊: <span id="combo-text">0</span></div>
-            <div class="score-box">分數: <span id="score-text">0</span></div>
-        </div>
-        <div class="progress-bar"><div id="inner-bar"></div></div>
+<div id="game-container">
+    <div id="lose-screen">
+        <div class="lose-title">結束</div>
+        <div class="lose-sub">LOSE GAME</div>
+        <button class="btn-check" style="background:white; color:var(--red);" onclick="location.reload()">重新開始</button>
+    </div>
 
-        <div id="p1" class="phase active">
-            <img id="img-p1" class="word-img" src="">
-            <div class="big-char" id="char-p1"></div>
-            <p>請輸入漢字</p>
-            <input type="text" id="typer" placeholder="請打字..." autocomplete="off">
-        </div>
-
-        <div id="p2" class="phase">
-            <img id="img-p2" class="word-img" src="">
-            <div class="big-char" id="char-p2" style="font-size:35px"></div>
-            <div id="opts" class="opt-grid"></div>
-        </div>
-
-        <div id="p3" class="phase">
-            <h3>用「<span id="target-w" style="color:var(--primary)"></span>」造句</h3>
-            <textarea id="s-input" rows="2" placeholder="例：我喜歡吃..."></textarea>
-            <div id="feedback"></div>
-            <button id="check-btn" class="btn-main" onclick="checkSentence()">提交檢查</button>
-            <button id="next-btn" class="btn-main" style="display:none" onclick="goNext()">下一題 ➔</button>
+    <div id="alert-overlay">
+        <div id="alert-msg">糟糕！內容有誤喔。</div>
+        <div class="modal-btns">
+            <button class="btn-retry" onclick="keepTrying()">💪 繼續努力</button>
+            <button class="btn-skip" onclick="confirmSkip()">⏩ 跳過此步 (-10分)</button>
         </div>
     </div>
 
-    <script>
-        const vegetables = [
-            {w:"高麗菜", m:"Cabbage", img:"https://images.unsplash.com/photo-1594282486552-05b4d80fbb9f?w=300", s:"媽媽今天炒了高麗菜。"},
-            {w:"胡蘿蔔", m:"Carrot", img:"https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?w=300", s:"兔子很喜歡吃胡蘿蔔。"},
-            {w:"番茄", m:"Tomato", img:"https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=300", s:"番茄可以煮湯也可以做沙拉。"},
-            {w:"花椰菜", m:"Broccoli", img:"https://images.unsplash.com/photo-1453227588063-bb302b62f50b?w=300", s:"綠色的花椰菜非常健康。"},
-            {w:"茄子", m:"Eggplant", img:"https://images.unsplash.com/photo-1528137884233-ad9f62804c3e?w=300", s:"茄子是紫色的蔬菜。"},
-            {w:"洋蔥", m:"Onion", img:"https://images.unsplash.com/photo-1508747703725-719777637510?w=300", s:"洋蔥味道有點辛辣。"},
-            {w:"南瓜", m:"Pumpkin", img:"https://images.unsplash.com/photo-1506867076891-6b83f0956550?w=300", s:"南瓜濃湯甜甜的。"},
-            {w:"玉米", m:"Corn", img:"https://images.unsplash.com/photo-1551754655-cd27e38d2076?w=300", s:"我喜歡吃黃色的玉米。"},
-            {w:"黃瓜", m:"Cucumber", img:"https://images.unsplash.com/photo-1449300079323-02e209d9d02e?w=300", s:"涼拌黃瓜吃起來很清脆。"},
-            {w:"大蒜", m:"Garlic", img:"https://images.unsplash.com/photo-1540148426945-6cf22a6b2383?w=300", s:"大蒜可以用來提味。"},
-            {w:"菠菜", m:"Spinach", img:"https://images.unsplash.com/photo-1576045057995-568f588f82fb?w=300", s:"多吃菠菜會很有力氣。"},
-            {w:"馬鈴薯", m:"Potato", img:"https://images.unsplash.com/photo-1518977676601-b53f02bad675?w=300", s:"馬鈴薯可以做成薯條。"},
-            {w:"大白菜", m:"Napa Cabbage", img:"https://images.unsplash.com/photo-1615485290382-441e4d049cb5?w=300", s:"冬天很適合吃大白菜火鍋。"},
-            {w:"辣椒", m:"Chili", img:"https://images.unsplash.com/photo-1518991043280-1da61d9f3ac5?w=300", s:"我不喜歡吃太辣的辣椒。"},
-            {w:"蘑菇", m:"Mushroom", img:"https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=300", s:"蘑菇是一種菌類蔬菜。"},
-            {w:"白蘿蔔", m:"Daikon", img:"https://images.unsplash.com/photo-1582515073490-39981397c445?w=300", s:"白蘿蔔湯非常好喝。"},
-            {w:"青江菜", m:"Bok choy", img:"https://images.unsplash.com/photo-1587411768638-ec71f8433fca?w=300", s:"青江菜是華人常用的蔬菜。"},
-            {w:"薑", m:"Ginger", img:"https://images.unsplash.com/photo-1599940824399-b87987ceb72a?w=300", s:"薑茶可以幫助暖身體。"},
-            {w:"芹菜", m:"Celery", img:"https://images.unsplash.com/photo-1610398041406-69452295092a?w=300", s:"芹菜有特殊的香氣。"},
-            {w:"四季豆", m:"Green bean", img:"https://images.unsplash.com/photo-1567375638346-e2b43529b91f?w=300", s:"乾煸四季豆非常好吃。"},
-            {w:"蘆筍", m:"Asparagus", img:"https://images.unsplash.com/photo-1515471209610-dae1c9a581c5?w=300", s:"蘆筍炒蝦仁很鮮甜。"},
-            {w:"苦瓜", m:"Bitter melon", img:"https://images.unsplash.com/photo-1620050854261-75817d983422?w=300", s:"雖然苦瓜很苦，但是很營養。"},
-            {w:"地瓜", m:"Sweet potato", img:"https://images.unsplash.com/photo-1596040033229-a9821ebd058d?w=300", s:"烤地瓜是很棒的點心。"},
-            {w:"芋頭", m:"Taro", img:"https://images.unsplash.com/photo-1591854238191-edabf944d716?w=300", s:"有人喜歡吃芋頭甜點。"},
-            {w:"豌豆", m:"Pea", img:"https://images.unsplash.com/photo-1587334274328-64186a80aeee?w=300", s:"豌豆吃起來脆脆甜甜的。"},
-            {w:"萵苣", m:"Lettuce", img:"https://images.unsplash.com/photo-1622206141843-23c279c2792d?w=300", s:"萵苣可以用來包烤肉。"},
-            {w:"秋葵", m:"Okra", img:"https://images.unsplash.com/photo-1563293750-2c21458a17d4?w=300", s:"秋葵切開像小星星。"},
-            {w:"蓮藕", m:"Lotus root", img:"https://images.unsplash.com/photo-1596547609652-9cf5d8d76921?w=300", s:"蓮藕湯清熱又解毒。"},
-            {w:"大蔥", m:"Leek", img:"https://images.unsplash.com/photo-1592318721100-336338e5e8e8?w=300", s:"北方人喜歡用大蔥包餃子。"},
-            {w:"香菜", m:"Coriander", img:"https://images.unsplash.com/photo-1588879460618-9249e7d947d1?w=300", s:"有人覺得香菜很臭。"}
-        ];
+    <div class="header">
+        <div>進度：<span id="cur-num">1</span> / 30</div>
+        <div class="score-box">分數：<span id="score-val">10</span></div> </div>
+    <div class="bar-bg"><div id="bar-fill"></div></div>
 
-        let idx = 0, score = 0, combo = 0;
+    <div id="game-content">
+        <img id="main-img" class="word-img" src="">
+        <div id="main-char" class="display-word"></div>
+        
+        <div id="input-zone">
+            <p id="hint-text" style="font-weight:bold; color:#666;"></p>
+            <input type="text" id="user-input" autocomplete="off">
+            <br>
+            <button class="btn-check" onclick="handleCheck()">提交檢查</button>
+        </div>
 
-        function render() {
-            if(idx >= vegetables.length) { 
-                alert(`恭喜完成！你的最後得分是：${score}`);
-                location.reload(); return; 
-            }
-            const item = vegetables[idx];
-            document.getElementById('progress-text').innerText = idx + 1;
-            document.getElementById('inner-bar').style.width = ((idx+1)/30*100) + "%";
-            document.getElementById('img-p1').src = item.img;
-            document.getElementById('char-p1').innerText = item.w;
-            document.getElementById('typer').value = "";
-            showPhase('p1');
-            speak(item.w);
-        }
+        <div id="success-area"></div>
+        <button id="btn-next" class="btn-check" style="display:none; background:#3498DB;" onclick="goNextWord()">下一題 ➔</button>
+    </div>
+</div>
 
-        function showPhase(id) {
-            document.querySelectorAll('.phase').forEach(p => p.classList.remove('active'));
-            document.getElementById(id).classList.add('active');
-        }
+<script>
+    const vegetables = [
+        {w:"高麗菜", m:"Cabbage", img:"https://images.unsplash.com/photo-1594282486552-05b4d80fbb9f?w=300", s:"我喜歡吃炒高麗菜。"},
+        {w:"胡蘿蔔", m:"Carrot", img:"https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?w=300", s:"胡蘿蔔對眼睛很好。"},
+        {w:"番茄", m:"Tomato", img:"https://images.unsplash.com/photo-1592924357228-91a4daadcfea?w=300", s:"番茄可以煮湯。"},
+        {w:"洋蔥", m:"Onion", img:"https://images.unsplash.com/photo-1508747703725-719777637510?w=300", s:"切洋蔥會流眼淚。"},
+        {w:"南瓜", m:"Pumpkin", img:"https://images.unsplash.com/photo-1506867076891-6b83f0956550?w=300", s:"南瓜湯很好喝。"},
+        {w:"玉米", m:"Corn", img:"https://images.unsplash.com/photo-1551754655-cd27e38d2076?w=300", s:"烤玉米非常香。"}
+        // ... 可自行增加至 30 個
+    ];
 
-        document.getElementById('typer').addEventListener('input', (e) => {
-            if(e.target.value.trim() === vegetables[idx].w) {
-                score += 10; combo++; updateUI();
-                setTimeout(goPhase2, 400);
-            }
-        });
+    let idx = 0, score = 10, combo = 0, stage = 1;
 
-        function goPhase2() {
-            showPhase('p2');
-            const item = vegetables[idx];
-            document.getElementById('img-p2').src = item.img;
-            document.getElementById('char-p2').innerText = item.w;
-            const ob = document.getElementById('opts');
-            ob.innerHTML = "";
-            let pool = ["Apple", "Meat", "Rice", "Bread", "Fruit", "Fish"];
-            let choices = [item.m];
-            while(choices.length < 4) {
-                let r = pool[Math.floor(Math.random()*pool.length)];
-                if(!choices.includes(r)) choices.push(r);
-            }
-            choices.sort(() => Math.random() - 0.5).forEach(c => {
-                const b = document.createElement('button');
-                b.className = 'opt-btn'; b.innerText = c;
-                b.onclick = () => {
-                    if(c === item.m) { score += 10; combo++; updateUI(); goPhase3(); }
-                    else { score = Math.max(0, score - 5); combo = 0; updateUI(); b.style.background = '#ffcccc'; }
-                };
-                ob.appendChild(b);
-            });
-        }
+    function render() {
+        if (idx >= vegetables.length) { alert("恭喜全數破關！"); return; }
+        const item = vegetables[idx];
+        document.getElementById('cur-num').innerText = idx + 1;
+        document.getElementById('bar-fill').style.width = ((idx+1)/30*100) + "%";
+        document.getElementById('main-img').src = item.img;
+        document.getElementById('main-char').innerText = item.w;
+        document.getElementById('user-input').value = "";
+        document.getElementById('success-area').style.display = "none";
+        document.getElementById('btn-next').style.display = "none";
+        document.getElementById('input-zone').style.display = "block";
+        
+        stage = 1;
+        document.getElementById('hint-text').innerText = "步驟 1：請輸入漢字";
+        checkLoseState();
+    }
 
-        function goPhase3() {
-            showPhase('p3');
-            document.getElementById('target-w').innerText = vegetables[idx].w;
-            document.getElementById('s-input').value = "";
-            document.getElementById('feedback').style.display = 'none';
-            document.getElementById('check-btn').style.display = 'inline-block';
-            document.getElementById('next-btn').style.display = 'none';
-        }
+    function handleCheck() {
+        const val = document.getElementById('user-input').value.trim();
+        const item = vegetables[idx];
 
-        function checkSentence() {
-            const input = document.getElementById('s-input').value.trim();
-            const target = vegetables[idx].w;
-            const fb = document.getElementById('feedback');
-            fb.style.display = 'block';
-
-            if(!input.includes(target)) {
-                fb.className = 'fb-error'; fb.innerText = `❌ 句子裡一定要有「${target}」喔！`;
-                score = Math.max(0, score - 5); combo = 0;
-            } else if(input.length < 5) {
-                fb.className = 'fb-error'; fb.innerText = "❌ 句子太短了，再多寫一點吧！";
-                score = Math.max(0, score - 5); combo = 0;
+        if (stage === 1) {
+            if (val === item.w) {
+                score += 10; updateUI(); startStage2();
             } else {
-                fb.className = 'fb-success'; fb.innerHTML = `✅ 很棒！<br>範例：${vegetables[idx].s}`;
-                score += 10;
-                if(combo >= 2) { score += 20; alert("🔥 連擊成功！額外加 20 分！"); }
-                combo++;
-                document.getElementById('check-btn').style.display = 'none';
-                document.getElementById('next-btn').style.display = 'inline-block';
-                speak(input);
+                showModal(`❌ 漢字不對喔！<br>正確是：「${item.w}」`);
             }
-            updateUI();
+        } else {
+            if (val.includes(item.w) && val.length >= 5) {
+                score += 10; updateUI(); showSuccess();
+            } else {
+                showModal(`❌ 句子錯誤！<br>必須包含「${item.w}」且長度足夠。`);
+            }
         }
+    }
 
-        function updateUI() {
-            document.getElementById('score-text').innerText = score;
-            document.getElementById('combo-text').innerText = combo;
+    function startStage2() {
+        stage = 2;
+        document.getElementById('user-input').value = "";
+        document.getElementById('hint-text').innerText = `步驟 2：用「${vegetables[idx].w}」造句`;
+    }
+
+    function showSuccess() {
+        const area = document.getElementById('success-area');
+        area.style.display = "block";
+        area.innerHTML = `✅ 挑戰成功！<br>正確範例：${vegetables[idx].s}`;
+        document.getElementById('input-zone').style.display = "none";
+        document.getElementById('btn-next').style.display = "inline-block";
+    }
+
+    function showModal(msg) {
+        document.getElementById('alert-msg').innerHTML = msg;
+        document.getElementById('alert-overlay').style.display = "flex";
+    }
+
+    function keepTrying() {
+        document.getElementById('alert-overlay').style.display = "none";
+    }
+
+    function confirmSkip() {
+        score -= 10; // 跳過直接扣10分
+        updateUI();
+        document.getElementById('alert-overlay').style.display = "none";
+        
+        if (checkLoseState()) return; // 如果扣完分輸了，就不執行後續
+
+        if (stage === 1) startStage2();
+        else showSuccess();
+    }
+
+    function updateUI() {
+        document.getElementById('score-val').innerText = score;
+        checkLoseState();
+    }
+
+    // 關鍵：檢查分數是否歸零
+    function checkLoseState() {
+        if (score <= 0) {
+            document.getElementById('lose-screen').style.display = "flex";
+            return true;
         }
+        return false;
+    }
 
-        function goNext() { idx++; render(); }
-        function speak(t) { window.speechSynthesis.cancel(); const m = new SpeechSynthesisUtterance(t); m.lang = 'zh-TW'; window.speechSynthesis.speak(m); }
-        window.onload = render;
-    </script>
+    function goNextWord() {
+        idx++;
+        render();
+    }
+
+    window.onload = render;
+</script>
+
 </body>
 </html>
